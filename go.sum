@@ -47,8 +47,6 @@ github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeO
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
 github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304 h1:PQ4DXrjvvJqxIalY2fqeyHEmJRxo5RTNbNXJofvqJGI=
 github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304/go.mod h1:r15EwdVxffdHUy3ZDwBmuvHKswhWOc5TKLr/ZhTwp5Q=
-github.com/fino-io/finokit v0.0.0-20261022022734-d90a3a9465a0 h1:272Q+CUkGSvnA6fYQhf7h4ADuCqBI7/ww5tRB4rYmE8=
-github.com/fino-io/finokit v0.0.0-20261022022734-d90a3a9465a0/go.mod h1:qcjYBkjQJ80Psc0Xzs+gBC5JsOBiBZk+2nbAHzChEis=
 github.com/fino-io/finokit v0.0.0-20261028093434-96d8b1ce1657 h1:6RDh7GMqiLX62w05u9B5QSMRq8DERc4vVhK0n+Up7k8=
 github.com/fino-io/finokit v0.0.0-20261028093434-96d8b1ce1657/go.mod h1:qcjYBkjQJ80Psc0Xzs+gBC5JsOBiBZk+2nbAHzChEis=
 github.com/fsnotify/fsnotify v1.6.0 h1:n+5WquG0fcWoWp6xPWfHdbskMCQaFnG6PfBrh1Ky4HY=
