@@ -29,6 +29,8 @@ sd:
 
 实例沿用历史版本的权重 10，注册为临时实例，由 SDK 维护连接、重连和注册恢复。注册地址兼容 `host:port` 和 `nacos://host:port`；如设置 `SERVICE_HOST`，建议填写服务端可访问的 IP。`clusterName` 控制注册到哪个 cluster，`clusters` 控制发现范围，省略时发现同一 group 下所有 cluster 的健康、启用且权重大于 0 的实例。发现地址为 `host:port`，支持 IPv6，可直接传给现有 gRPC 客户端。
 
+初始没有可用实例时仍会建立订阅，后续节点上线会更新地址列表。地址仅支持上述两种格式；HTTP/HTTPS 协议、TLS 和路径等服务端选项通过 SDK 的 `serverConfigs`、`clientConfig` 配置。
+
 需要直接管理 SDK 生命周期时，可使用本包：
 
 ```go
