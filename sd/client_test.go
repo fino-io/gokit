@@ -4,13 +4,51 @@ import (
 	"errors"
 	"testing"
 
+	configjson "github.com/fino-io/finokit/config/reader/json"
+
 	"github.com/fino-io/gokit/sd/direct"
+	"github.com/fino-io/gokit/sd/nacos"
 )
 
 type recordingRegistrar struct {
 	url          string
 	service      string
 	deregistered bool
+}
+
+func TestNewNacosRequiresServerConfig(t *testing.T) {
+	for _, cfg := range []*config{{Mode: nacosMode}, {Nacos: &nacos.Config{}}} {
+		if _, err := newClient(cfg); err == nil {
+			t.Fatal("expected missing nacos server error")
+		}
+	}
+	if mode := inferMode(&config{Nacos: &nacos.Config{}}); mode != nacosMode {
+		t.Fatalf("inferred mode = %q, want nacos", mode)
+	}
+}
+
+func TestNacosConfigScan(t *testing.T) {
+	values, err := configjson.NewValues([]byte(`{
+		"nacos": {
+			"serverConfigs": [{"ipAddr": "127.0.0.1", "port": 8848, "grpcPort": 9848}],
+			"clientConfig": {"namespaceId": "tenant", "timeoutMs": 5000},
+			"groupName": "app", "clusterName": "zone"
+		}
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg config
+	if err := values.Scan(&cfg); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Nacos == nil || len(cfg.Nacos.ServerConfigs) != 1 {
+		t.Fatalf("missing nacos config: %+v", cfg.Nacos)
+	}
+	server := cfg.Nacos.ServerConfigs[0]
+	if server.IpAddr != "127.0.0.1" || server.Port != 8848 || server.GrpcPort != 9848 || cfg.Nacos.ClientConfig.NamespaceId != "tenant" || cfg.Nacos.ClientConfig.TimeoutMs != 5000 || cfg.Nacos.GroupName != "app" || cfg.Nacos.ClusterName != "zone" {
+		t.Fatalf("unexpected nacos config: %+v", cfg.Nacos)
+	}
 }
 
 func (registrar *recordingRegistrar) Register(url, service string) error {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/fino-io/gokit/sd/direct"
 	"github.com/fino-io/gokit/sd/etcdv3"
+	"github.com/fino-io/gokit/sd/nacos"
 )
 
 type Registrar interface {
@@ -30,6 +31,7 @@ type Client struct {
 const (
 	etcdMode   = "etcd"
 	directMode = "direct"
+	nacosMode  = "nacos"
 )
 
 var (
@@ -52,6 +54,16 @@ func newClient(cfg *config) (*Client, error) {
 	}
 
 	switch mode {
+	case nacosMode:
+		client, err := nacos.New(cfg.Nacos)
+		if err != nil {
+			return nil, err
+		}
+		return &Client{
+			Registrar: client,
+			Discovery: client,
+			transport: strings.ToLower(strings.TrimSpace(cfg.Transport)),
+		}, nil
 	case etcdMode:
 		urls := splitURLs(cfg.Url)
 		if len(urls) == 0 {
@@ -116,6 +128,9 @@ func portFromAddress(addr string) (string, error) {
 func inferMode(cfg *config) string {
 	if len(cfg.Direct) > 0 {
 		return directMode
+	}
+	if cfg.Nacos != nil {
+		return nacosMode
 	}
 	if cfg.EtcdV3 != nil || cfg.Url != "" {
 		return etcdMode
