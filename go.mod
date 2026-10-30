@@ -2,18 +2,16 @@ module github.com/fino-io/gokit
 
 go 1.25.13
 
-replace github.com/nacos-group/nacos-sdk-go/v2 => github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030033144-2437fbea9394
-
 require (
 	github.com/etherlabsio/healthcheck/v2 v2.0.0
 	github.com/felixge/httpsnoop v1.1.0
 	github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304
 	github.com/fino-io/finokit v0.0.0-20261029031056-3fa7f43790c4
+	github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030084314-029ddba39424
 	github.com/go-kit/kit v0.13.0
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/golang-lru/v2 v2.0.7
 	github.com/json-iterator/go v1.1.12
-	github.com/nacos-group/nacos-sdk-go/v2 v2.3.5
 	github.com/prometheus/client_golang v1.23.2
 	github.com/prometheus/client_model v0.6.2
 	github.com/realclientip/realclientip-go v1.0.0

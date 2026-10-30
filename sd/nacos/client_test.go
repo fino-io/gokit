@@ -5,10 +5,10 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/fino-io/nacos-sdk-go/v2/clients/naming_client"
+	"github.com/fino-io/nacos-sdk-go/v2/model"
+	"github.com/fino-io/nacos-sdk-go/v2/vo"
 	kitsd "github.com/go-kit/kit/sd"
-	"github.com/nacos-group/nacos-sdk-go/v2/clients/naming_client"
-	"github.com/nacos-group/nacos-sdk-go/v2/model"
-	"github.com/nacos-group/nacos-sdk-go/v2/vo"
 )
 
 type fakeNamingClient struct {

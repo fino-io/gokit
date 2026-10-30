@@ -55,10 +55,6 @@ defer instancer.Stop()
 
 停止使用时先取消实例订阅、注销服务，再关闭 SDK。`Instancer.Stop()` 仅取消当前订阅，不关闭共享客户端。
 
-依赖通过 `go.mod` 的 `replace` 固定到 `fino-io/nacos-sdk-go` fork 的提交，与相邻 `../nacos-sdk-go` 当前版本一致，不依赖本地目录布局。本包只适配服务注册与发现，不接入 Nacos 配置中心。
+SDK 使用独立模块 `github.com/fino-io/nacos-sdk-go/v2`，代码直接引用该路径。本包只适配服务注册与发现，不接入 Nacos 配置中心。
 
-Go 不会继承依赖库中的 `replace`。业务项目需要使用同一个 fork 时，在业务项目的 `go.mod` 中也加入：
-
-```go
-replace github.com/nacos-group/nacos-sdk-go/v2 => github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030033144-2437fbea9394
-```
+依赖通过 `go.mod` 的 `require` 固定到已发布提交，无需 `replace` 或本地 SDK 仓库。

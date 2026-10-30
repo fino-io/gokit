@@ -1,6 +1,6 @@
 package nacos
 
-import "github.com/nacos-group/nacos-sdk-go/v2/common/constant"
+import "github.com/fino-io/nacos-sdk-go/v2/common/constant"
 
 type Config struct {
 	ServerConfigs []constant.ServerConfig `json:"serverConfigs" yaml:"serverConfigs"`
