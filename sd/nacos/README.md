@@ -6,11 +6,8 @@
 sd:
   mode: nacos
   transport: grpc # http 或 grpc，默认 grpc
+  url: 127.0.0.1:8848 # 多个地址用分号分隔
   nacos:
-    serverConfigs:
-      - ipAddr: 127.0.0.1
-        port: 8848
-        # grpcPort: 9848 # 默认 port + 1000
     clientConfig:
       namespaceId: "" # public 命名空间使用空字符串，其他命名空间填写 ID
       timeoutMs: 5000
@@ -21,18 +18,21 @@ sd:
       logLevel: warn
     groupName: DEFAULT_GROUP
     clusterName: DEFAULT
+    # clusters: [DEFAULT] # 发现时默认查询所有 cluster，填写后只查询指定 cluster
     metadata:
       version: v1
 ```
 
-也可省略 `mode`，仅配置 `sd.nacos` 时自动选择 Nacos。`serverConfigs` 和 `clientConfig` 直接复用 SDK 配置；使用 SDK 的 `clientConfig.endpoint` 时可以省略 `serverConfigs`。`sd.url` 只用于 etcd，Nacos 无需填写。
+也可省略 `mode`，配置 `sd.nacos` 时自动选择 Nacos（未配置 direct 的情况下）。沿用历史版本的 `sd.url` 入口，支持 `host:port` 和 `nacos://host:port`，服务端地址可以使用域名，gRPC 端口默认是服务端端口 + 1000。
 
-实例默认以权重 1 注册为临时实例，由 SDK 维护连接、重连和注册恢复。注册地址使用 IP 和端口；如设置 `SERVICE_HOST`，请填写服务端可访问的 IP。发现返回指定 group、cluster 内健康、启用且权重大于 0 的实例，地址为 `host:port`，可直接传给现有 gRPC 客户端。
+也可省略 `sd.url`，改用 `sd.nacos.serverConfigs` 或 `clientConfig.endpoint`。`serverConfigs` 和 `clientConfig` 直接复用 SDK 配置；需要独立指定 `grpcPort` 时使用 `serverConfigs`。同时配置时 `sd.url` 优先。
+
+实例沿用历史版本的权重 10，注册为临时实例，由 SDK 维护连接、重连和注册恢复。注册地址兼容 `host:port` 和 `nacos://host:port`；如设置 `SERVICE_HOST`，建议填写服务端可访问的 IP。`clusterName` 控制注册到哪个 cluster，`clusters` 控制发现范围，省略时发现同一 group 下所有 cluster 的健康、启用且权重大于 0 的实例。发现地址为 `host:port`，支持 IPv6，可直接传给现有 gRPC 客户端。
 
 需要直接管理 SDK 生命周期时，可使用本包：
 
 ```go
-client, err := nacos.New(cfg) // cfg 为 *nacos.Config
+client, err := nacos.New([]string{"127.0.0.1:8848"}, cfg) // cfg 为 *nacos.Config，可为 nil
 if err != nil {
     return err
 }

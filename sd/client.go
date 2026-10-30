@@ -55,7 +55,7 @@ func newClient(cfg *config) (*Client, error) {
 
 	switch mode {
 	case nacosMode:
-		client, err := nacos.New(cfg.Nacos)
+		client, err := nacos.New(splitURLs(cfg.Url), cfg.Nacos)
 		if err != nil {
 			return nil, err
 		}

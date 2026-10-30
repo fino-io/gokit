@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -22,12 +23,27 @@ type Client struct {
 	service  vo.RegisterInstanceParam
 }
 
-func New(cfg *Config) (*Client, error) {
-	if cfg == nil || (len(cfg.ServerConfigs) == 0 && cfg.ClientConfig.Endpoint == "") {
-		return nil, errors.New("sd/nacos: server configs or endpoint are required")
+func New(urls []string, cfg *Config) (*Client, error) {
+	if cfg == nil {
+		cfg = &Config{}
 	}
 	options := *cfg
 	options.ServerConfigs = append([]constant.ServerConfig(nil), cfg.ServerConfigs...)
+	if len(urls) > 0 {
+		options.ServerConfigs = make([]constant.ServerConfig, 0, len(urls))
+		for _, address := range urls {
+			host, port, err := splitAddress(address)
+			if err != nil {
+				return nil, fmt.Errorf("sd/nacos: invalid server address: %w", err)
+			}
+			options.ServerConfigs = append(options.ServerConfigs, constant.ServerConfig{
+				IpAddr: host, Port: port, ContextPath: "/nacos",
+			})
+		}
+	}
+	if len(options.ServerConfigs) == 0 && options.ClientConfig.Endpoint == "" {
+		return nil, errors.New("sd/nacos: server urls, server configs or endpoint are required")
+	}
 	if options.GroupName == "" {
 		options.GroupName = constant.DEFAULT_GROUP
 	}
@@ -51,13 +67,9 @@ func (c *Client) Register(address, service string) error {
 	if service == "" {
 		return errors.New("sd/nacos: service name is required")
 	}
-	host, port, err := net.SplitHostPort(strings.TrimSpace(address))
+	host, port, err := splitAddress(address)
 	if err != nil {
 		return fmt.Errorf("sd/nacos: invalid instance address: %w", err)
-	}
-	number, err := strconv.ParseUint(port, 10, 16)
-	if err != nil || number == 0 || net.ParseIP(host) == nil {
-		return fmt.Errorf("sd/nacos: instance address must contain an IP and port: %q", address)
 	}
 	c.mtx.Lock()
 	defer c.mtx.Unlock()
@@ -65,9 +77,9 @@ func (c *Client) Register(address, service string) error {
 		return err
 	}
 	param := vo.RegisterInstanceParam{
-		Ip: host, Port: number, ServiceName: service,
+		Ip: host, Port: port, ServiceName: service,
 		GroupName: c.cfg.GroupName, ClusterName: c.cfg.ClusterName,
-		Metadata: c.cfg.Metadata, Weight: 1,
+		Metadata: c.cfg.Metadata, Weight: 10,
 		Enable: true, Healthy: true, Ephemeral: true,
 	}
 	ok, err := c.registry.RegisterInstance(param)
@@ -111,7 +123,27 @@ func (c *Client) Instancer(service string) (kitsd.Instancer, error) {
 	if service == "" {
 		return nil, errors.New("sd/nacos: service name is required")
 	}
-	return newInstancer(c.registry, service, c.cfg.GroupName, c.cfg.ClusterName)
+	return newInstancer(c.registry, service, c.cfg.GroupName, c.cfg.Clusters)
+}
+
+func splitAddress(address string) (string, uint64, error) {
+	raw := strings.TrimSpace(address)
+	if strings.Contains(raw, "://") {
+		parsed, err := url.Parse(raw)
+		if err != nil {
+			return "", 0, err
+		}
+		raw = parsed.Host
+	}
+	host, port, err := net.SplitHostPort(raw)
+	if err != nil {
+		return "", 0, err
+	}
+	number, err := strconv.ParseUint(port, 10, 16)
+	if err != nil || number == 0 || host == "" {
+		return "", 0, fmt.Errorf("address must contain a host and port (1-65535): %q", address)
+	}
+	return host, number, nil
 }
 
 // Close releases the SDK connections after instancers have stopped and the service is deregistered.

@@ -7,5 +7,6 @@ type Config struct {
 	ClientConfig  constant.ClientConfig   `json:"clientConfig" yaml:"clientConfig"`
 	GroupName     string                  `json:"groupName" yaml:"groupName"`
 	ClusterName   string                  `json:"clusterName" yaml:"clusterName"`
+	Clusters      []string                `json:"clusters" yaml:"clusters"` // Discovery clusters; empty selects all.
 	Metadata      map[string]string       `json:"metadata" yaml:"metadata"`
 }

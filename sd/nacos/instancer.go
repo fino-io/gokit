@@ -21,13 +21,13 @@ type instancer struct {
 	once     sync.Once
 }
 
-func newInstancer(registry naming_client.INamingClient, service, group, cluster string) (*instancer, error) {
+func newInstancer(registry naming_client.INamingClient, service, group string, clusters []string) (*instancer, error) {
 	i := &instancer{Cache: instance.NewCache(), registry: registry}
 	// A callback may arrive during the initial query. Keep its newer state.
 	var mu sync.Mutex
 	updated := false
 	i.param = &vo.SubscribeParam{
-		ServiceName: service, GroupName: group, Clusters: []string{cluster},
+		ServiceName: service, GroupName: group, Clusters: append([]string(nil), clusters...),
 		SubscribeCallback: func(instances []model.Instance, err error) {
 			mu.Lock()
 			defer mu.Unlock()
@@ -40,7 +40,7 @@ func newInstancer(registry naming_client.INamingClient, service, group, cluster 
 		return nil, fmt.Errorf("sd/nacos: subscribe service: %w", err)
 	}
 	instances, err := registry.SelectInstances(vo.SelectInstancesParam{
-		ServiceName: service, GroupName: group, Clusters: []string{cluster}, HealthyOnly: true,
+		ServiceName: service, GroupName: group, Clusters: i.param.Clusters, HealthyOnly: true,
 	})
 	if err != nil {
 		i.Stop()

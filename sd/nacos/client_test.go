@@ -61,13 +61,13 @@ func (f *fakeNamingClient) SelectInstances(p vo.SelectInstancesParam) ([]model.I
 func TestRegisterAndDeregister(t *testing.T) {
 	backend := &fakeNamingClient{}
 	c := &Client{registry: backend, cfg: Config{GroupName: "app", ClusterName: "zone", Metadata: map[string]string{"version": "v1"}}}
-	for _, address := range []string{"127.0.0.1:8080", "[::1]:8081"} {
+	for _, address := range []string{"nacos://127.0.0.1:8080", "[::1]:8081"} {
 		if err := c.Register(address, "users"); err != nil {
 			t.Fatal(err)
 		}
 	}
 	first := backend.registered[0]
-	if first.Ip != "127.0.0.1" || first.Port != 8080 || first.ServiceName != "users" || first.GroupName != "app" || first.ClusterName != "zone" || first.Metadata["version"] != "v1" || !first.Ephemeral || !first.Enable || !first.Healthy || first.Weight != 1 {
+	if first.Ip != "127.0.0.1" || first.Port != 8080 || first.ServiceName != "users" || first.GroupName != "app" || first.ClusterName != "zone" || first.Metadata["version"] != "v1" || !first.Ephemeral || !first.Enable || !first.Healthy || first.Weight != 10 {
 		t.Fatalf("unexpected registration: %+v", first)
 	}
 	if len(backend.deregistered) != 1 || backend.deregistered[0].Ip != first.Ip {
@@ -102,12 +102,12 @@ func TestRegisterFailure(t *testing.T) {
 
 func TestInvalidConfigAndAddress(t *testing.T) {
 	for _, cfg := range []*Config{nil, {}} {
-		if _, err := New(cfg); err == nil {
+		if _, err := New(nil, cfg); err == nil {
 			t.Fatal("expected missing server error")
 		}
 	}
 	c := &Client{}
-	for _, address := range []string{"invalid", "127.0.0.1:0", "127.0.0.1:65536", "localhost:8080", ":8080"} {
+	for _, address := range []string{"invalid", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:abc", ":8080", "nacos://[invalid"} {
 		if err := c.Register(address, "users"); err == nil {
 			t.Fatalf("expected invalid address error for %q", address)
 		}
@@ -125,7 +125,7 @@ func TestInstancerUpdatesAndStops(t *testing.T) {
 	unhealthy, disabled, zeroWeight := healthy, healthy, healthy
 	unhealthy.Healthy, disabled.Enable, zeroWeight.Weight = false, false, 0
 	backend := &fakeNamingClient{instances: []model.Instance{healthy, unhealthy, disabled, zeroWeight}}
-	i, err := newInstancer(backend, "users", "app", "zone")
+	i, err := newInstancer(backend, "users", "app", []string{"zone"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestInstancerUpdatesAndStops(t *testing.T) {
 func TestInitialQueryDoesNotOverwriteCallback(t *testing.T) {
 	backend := &fakeNamingClient{instances: []model.Instance{{Ip: "127.0.0.1", Port: 8080, Healthy: true, Enable: true, Weight: 1}}}
 	backend.onSelect = func() { backend.param.SubscribeCallback(nil, nil) }
-	i, err := newInstancer(backend, "users", "app", "zone")
+	i, err := newInstancer(backend, "users", "app", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,11 +167,36 @@ func TestInitialQueryDoesNotOverwriteCallback(t *testing.T) {
 func TestInstancerFailureUnsubscribes(t *testing.T) {
 	wantErr := errors.New("unavailable")
 	for _, backend := range []*fakeNamingClient{{queryErr: wantErr}, {subscribeErr: wantErr}} {
-		if _, err := newInstancer(backend, "users", "app", "zone"); !errors.Is(err, wantErr) {
+		if _, err := newInstancer(backend, "users", "app", nil); !errors.Is(err, wantErr) {
 			t.Fatalf("expected backend error, got %v", err)
 		}
 		if backend.unsubscribed != 1 {
 			t.Fatal("subscription was not cleaned up")
 		}
+	}
+}
+
+func TestSplitAddress(t *testing.T) {
+	for _, address := range []string{" nacos.example:8848 ", "nacos://nacos.example:8848", "http://nacos.example:8848"} {
+		host, port, err := splitAddress(address)
+		if err != nil || host != "nacos.example" || port != 8848 {
+			t.Fatalf("splitAddress(%q) = %q, %d, %v", address, host, port, err)
+		}
+	}
+	if _, err := New([]string{"invalid"}, nil); err == nil {
+		t.Fatal("expected invalid server address error")
+	}
+}
+
+func TestInstancerDefaultsToAllClusters(t *testing.T) {
+	backend := &fakeNamingClient{}
+	c := &Client{registry: backend, cfg: Config{GroupName: "app", ClusterName: "registration-zone"}}
+	i, err := c.Instancer("users")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer i.Stop()
+	if len(backend.param.Clusters) != 0 {
+		t.Fatalf("discovery restricted to registration cluster: %v", backend.param.Clusters)
 	}
 }

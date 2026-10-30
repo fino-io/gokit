@@ -2,6 +2,7 @@ package sd
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	configjson "github.com/fino-io/finokit/config/reader/json"
@@ -27,12 +28,19 @@ func TestNewNacosRequiresServerConfig(t *testing.T) {
 	}
 }
 
+func TestNewNacosUsesTopLevelURL(t *testing.T) {
+	_, err := newClient(&config{Mode: nacosMode, Url: "invalid"})
+	if err == nil || !strings.Contains(err.Error(), "sd/nacos: invalid server address") {
+		t.Fatalf("expected top-level URL to reach nacos, got %v", err)
+	}
+}
+
 func TestNacosConfigScan(t *testing.T) {
 	values, err := configjson.NewValues([]byte(`{
 		"nacos": {
 			"serverConfigs": [{"ipAddr": "127.0.0.1", "port": 8848, "grpcPort": 9848}],
 			"clientConfig": {"namespaceId": "tenant", "timeoutMs": 5000},
-			"groupName": "app", "clusterName": "zone"
+			"groupName": "app", "clusterName": "zone", "clusters": ["zone", "backup"]
 		}
 	}`))
 	if err != nil {
@@ -48,6 +56,9 @@ func TestNacosConfigScan(t *testing.T) {
 	server := cfg.Nacos.ServerConfigs[0]
 	if server.IpAddr != "127.0.0.1" || server.Port != 8848 || server.GrpcPort != 9848 || cfg.Nacos.ClientConfig.NamespaceId != "tenant" || cfg.Nacos.ClientConfig.TimeoutMs != 5000 || cfg.Nacos.GroupName != "app" || cfg.Nacos.ClusterName != "zone" {
 		t.Fatalf("unexpected nacos config: %+v", cfg.Nacos)
+	}
+	if len(cfg.Nacos.Clusters) != 2 || cfg.Nacos.Clusters[0] != "zone" || cfg.Nacos.Clusters[1] != "backup" {
+		t.Fatalf("unexpected discovery clusters: %v", cfg.Nacos.Clusters)
 	}
 }
 
