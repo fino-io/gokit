@@ -6,7 +6,7 @@ require (
 	github.com/etherlabsio/healthcheck/v2 v2.0.0
 	github.com/felixge/httpsnoop v1.1.0
 	github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304
-	github.com/fino-io/finokit v0.0.0-20261029031056-3fa7f43790c4
+	github.com/fino-io/finokit v0.0.0-20261230094444-9228f1da42b7
 	github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030084314-029ddba39424
 	github.com/go-kit/kit v0.13.0
 	github.com/google/uuid v1.6.0

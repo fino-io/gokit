@@ -48,8 +48,8 @@ github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeO
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
 github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304 h1:PQ4DXrjvvJqxIalY2fqeyHEmJRxo5RTNbNXJofvqJGI=
 github.com/fino-io/core/go v0.0.0-20261004152146-cab0df6e5304/go.mod h1:r15EwdVxffdHUy3ZDwBmuvHKswhWOc5TKLr/ZhTwp5Q=
-github.com/fino-io/finokit v0.0.0-20261029031056-3fa7f43790c4 h1:xJt6dr91+c+VaOk2Yl/MtduEIjd1M0hMxcxJXZ6X9LI=
-github.com/fino-io/finokit v0.0.0-20261029031056-3fa7f43790c4/go.mod h1:qcjYBkjQJ80Psc0Xzs+gBC5JsOBiBZk+2nbAHzChEis=
+github.com/fino-io/finokit v0.0.0-20261230094444-9228f1da42b7 h1:lNUkipZkA76vRUFbFFkt9+UFAM7X7Ub/2weXcHYhu0Y=
+github.com/fino-io/finokit v0.0.0-20261230094444-9228f1da42b7/go.mod h1:r7u5wKlWMYFH9eR1BEXFEj5MRnc2L6y9y+S91BjDYr0=
 github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030084314-029ddba39424 h1:k5UIncjNJvJjq/KSHFU9Czziv3E/scdmF7lQLdeheuI=
 github.com/fino-io/nacos-sdk-go/v2 v2.0.0-20261030084314-029ddba39424/go.mod h1:yNjZ9bYILv1Jnwh53qWHCAeIsgXaZdtRAATK1WZKUtI=
 github.com/fsnotify/fsnotify v1.6.0 h1:n+5WquG0fcWoWp6xPWfHdbskMCQaFnG6PfBrh1Ky4HY=
