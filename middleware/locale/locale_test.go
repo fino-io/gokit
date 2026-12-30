@@ -8,38 +8,41 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWithLocale(t *testing.T) {
+func TestWithLocalePreservesAcceptLanguage(t *testing.T) {
 	ctx := WithLocale(context.Background(), " zh_CN,zh;q=0.9 ")
 
 	locale, ok := LocaleFromContext(ctx)
 	require.True(t, ok)
-	require.Equal(t, "zh-cn", locale)
+	require.Equal(t, "zh_CN,zh;q=0.9", locale)
 }
 
 func TestNewLocaleMW(t *testing.T) {
 	ep := NewLocaleMW(ResolverFunc(func(ctx context.Context, req any) (string, bool, error) {
-		return "en_US", true, nil
+		raw, ok := LocaleFromContext(ctx)
+		require.True(t, ok)
+		require.Equal(t, "fr-FR,en;q=0.9", raw)
+		return "en-US", true, nil
 	}))(func(ctx context.Context, request any) (any, error) {
 		locale, ok := LocaleFromContext(ctx)
 		require.True(t, ok)
-		require.Equal(t, "en-us", locale)
+		require.Equal(t, "en-US", locale)
 		return "ok", nil
 	})
 
-	response, err := ep(context.Background(), nil)
+	response, err := ep(WithLocale(context.Background(), "fr-FR,en;q=0.9"), nil)
 	require.NoError(t, err)
 	require.Equal(t, "ok", response)
 }
 
-func TestNewLocaleMWUsesExistingContextLocale(t *testing.T) {
+func TestNewLocaleMWNormalizesWhenResolverNil(t *testing.T) {
 	ep := NewLocaleMW(nil)(endpoint.Endpoint(func(ctx context.Context, request any) (any, error) {
 		locale, ok := LocaleFromContext(ctx)
 		require.True(t, ok)
-		require.Equal(t, "fr-fr", locale)
+		require.Equal(t, "zh-cn", locale)
 		return nil, nil
 	}))
 
-	_, err := ep(WithLocale(context.Background(), "fr_FR"), nil)
+	_, err := ep(WithLocale(context.Background(), " zh_CN,zh;q=0.9 "), nil)
 	require.NoError(t, err)
 }
 

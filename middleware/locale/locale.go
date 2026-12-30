@@ -22,12 +22,10 @@ func (f ResolverFunc) ResolveLocale(ctx context.Context, req any) (string, bool,
 func NewLocaleMW(resolver Resolver) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, req any) (any, error) {
-			if locale, ok := LocaleFromContext(ctx); ok {
-				ctx = WithLocale(ctx, locale)
-				return next(ctx, req)
-			}
-
 			if resolver == nil {
+				if locale, ok := LocaleFromContext(ctx); ok {
+					ctx = WithLocale(ctx, normalize(locale))
+				}
 				return next(ctx, req)
 			}
 
@@ -44,7 +42,7 @@ func NewLocaleMW(resolver Resolver) endpoint.Middleware {
 }
 
 func WithLocale(ctx context.Context, locale string) context.Context {
-	locale = normalize(locale)
+	locale = strings.TrimSpace(locale)
 	if len(locale) == 0 {
 		return ctx
 	}
